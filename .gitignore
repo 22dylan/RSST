@@ -10,3 +10,4 @@ wheels/
 .venv
 
 example_data/
+.aider*
