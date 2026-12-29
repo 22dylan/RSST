@@ -7,7 +7,8 @@ A desktop GUI application for clustering coastal storm water-elevation time seri
 ```text
 .
 ├── docs/
-│   └── AudreyFanning_RSST_Setup.docx
+│   ├── AudreyFanning_RSST_Setup.docx
+│   └── ERDC-CHL CHETN-VIII-10.pdf
 ├── examples/
 │   ├── CHS-NA/
 │   └── CHS-SA/
@@ -116,5 +117,6 @@ The project includes a PyInstaller spec file at `packaging/storm_selection_gui32
 
 ## Examples & Additional Documentation
 
+- The RSST user manual / technical note is available in `docs/ERDC-CHL CHETN-VIII-10.pdf`.
 - Sample HDF5 time series, storm lists, and cluster limit CSVs are provided under `examples/CHS-NA/` and `examples/CHS-SA/`.
 - Additional setup notes are available in `docs/AudreyFanning_RSST_Setup.docx`.
