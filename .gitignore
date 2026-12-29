@@ -9,5 +9,5 @@ wheels/
 # Virtual environments
 .venv
 
-example_data/
 .aider*
+*:Zone.Identifier
