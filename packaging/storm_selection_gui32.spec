@@ -1,6 +1,6 @@
 # -*- mode: python -*-
 
-a = Analysis(['../src/storm_selection_gui_ATT5.py'],
+a = Analysis(['../src/storm_selection_gui.py'],
              pathex=['../src'],
              binaries=[],
              datas=[('../src/data_dependencies', 'data_dependencies')],

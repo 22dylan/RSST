@@ -19,7 +19,7 @@ A desktop GUI application for clustering coastal storm water-elevation time seri
 │   │   ├── CHS-SA_TH_Sim0_Post0_SP_Stat_SRR.csv
 │   │   ├── CHS-SA_TS_Sim0_Post0_ST_Stat_ProbMass.csv
 │   │   └── NACCS_TS_Sim0_Post0_ST_Stat_SRR.h5
-│   └── storm_selection_gui_ATT5.py
+│   └── storm_selection_gui.py
 ├── .python-version
 ├── pyproject.toml
 └── uv.lock
@@ -27,7 +27,7 @@ A desktop GUI application for clustering coastal storm water-elevation time seri
 
 ## Overview of `src/`
 
-### `src/storm_selection_gui_ATT5.py`
+### `src/storm_selection_gui.py`
 
 A Tkinter and Matplotlib GUI application (`Representative Storm Selection Tool`) that runs the storm selection workflow in stages:
 
@@ -93,12 +93,12 @@ When running from source, these are loaded from `src/data_dependencies/`. When p
 
 3. **Run the application from source:**
    ```bash
-   uv run python src/storm_selection_gui_ATT5.py
+   uv run python src/storm_selection_gui.py
    ```
 
 ## Compiling / Packaging an Executable
 
-The project includes a PyInstaller spec file at `packaging/storm_selection_gui32.spec` that bundles `src/storm_selection_gui_ATT5.py` and the `src/data_dependencies/` folder into a standalone executable named `Representative Storm Selection Tool`.
+The project includes a PyInstaller spec file at `packaging/storm_selection_gui32.spec` that bundles `src/storm_selection_gui.py` and the `src/data_dependencies/` folder into a standalone executable named `Representative Storm Selection Tool`.
 
 1. Ensure the environment is synced:
    ```bash
