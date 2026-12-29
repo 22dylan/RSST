@@ -1275,9 +1275,6 @@ class plotting_interactive():
             if self.project_id == 'USACE_NACCS':
                 prob_file = get_data_dependency_path('NACCS_TS_Sim0_Post0_ST_Stat_SRR.h5')
                 prob_available = True
-            elif self.project_id == 'USACE_Texas':
-                prob_file = get_data_dependency_path('S2G_TS_Sim0_Post0_ST_Stat_SRR_dylan.h5')
-                prob_available = True
             elif self.project_id == 'CHS-SA':
                 prob_available = True
             else:
