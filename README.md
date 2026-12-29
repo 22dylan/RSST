@@ -1,0 +1,120 @@
+# Representative Storm Selection Tool (RSST)
+
+A desktop GUI application for clustering coastal storm water-elevation time series and selecting representative storm events along with their relative probabilities.
+
+## Repository Structure
+
+```text
+.
+├── docs/
+│   └── AudreyFanning_RSST_Setup.docx
+├── examples/
+│   ├── CHS-NA/
+│   └── CHS-SA/
+├── packaging/
+│   └── storm_selection_gui32.spec
+├── src/
+│   ├── data_dependencies/
+│   │   ├── CHS-SA_TH_Sim0_Post0_SP_Stat_SRR.csv
+│   │   ├── CHS-SA_TS_Sim0_Post0_ST_Stat_ProbMass.csv
+│   │   └── NACCS_TS_Sim0_Post0_ST_Stat_SRR.h5
+│   └── storm_selection_gui_ATT5.py
+├── .python-version
+├── pyproject.toml
+└── uv.lock
+```
+
+## Overview of `src/`
+
+### `src/storm_selection_gui_ATT5.py`
+
+A Tkinter and Matplotlib GUI application (`Representative Storm Selection Tool`) that runs the storm selection workflow in stages:
+
+1. **Data Loading (`loading_data`)**
+   - Reads `Water Elevation` time series, recording intervals (`h5_dt_reader`), and HDF5 metadata (`Save Point ID`, `Project`, `Storm Type`) from an input `.h5` file.
+   - Optionally subsets storms using a user-supplied `.csv` list, filters out non-finite peaks and invalid values (`< -100`), and optionally converts elevations from meters to feet.
+
+2. **Preprocessing & Alignment (`organizing_data`)**
+   - Optionally applies a 3-point moving average (`movingaverage`).
+   - Aligns all storm hydrographs at their peak elevation (within the inner 80% of the record) by padding with `NaN` values.
+
+3. **Peak-Elevation Binning (`create_bins`, `create_bins_kde`)**
+   - Assigns storms into clusters using either:
+     - Manual comma-delimited limits entered in the GUI,
+     - Limits loaded from a `.csv` file (with units in row 1), or
+     - Automated Kernel Density Estimation (`create_bins_kde`) controlled by a cluster-density slider.
+
+4. **Sub-Clustering & Representative Selection (`k_means`)**
+   - Filters candidate storms per cluster (middle 60% peak range when a cluster has >= 10 storms and removes incomplete hydrographs).
+   - Evaluates whether a cluster should be split into 1 or 2 sub-clusters (e.g., short vs. long duration) via KDE on normalized hydrograph widths (`diff_points_elv`, `num_rep_storms2`).
+   - Prompts the user to review or override the number of sub-clusters (`select_num_storms`).
+   - Selects the storm nearest to each sub-cluster's k-means centroid (`do_kdtree`) using peak, horizontal width, and vertical profile features.
+
+5. **Interactive Review, Probabilities & Export (`plotting_interactive`)**
+   - Displays all storms in each cluster/sub-cluster with a slider to inspect and optionally override the selected representative storm.
+   - Calculates relative probabilities (`calc_prob`):
+     - `Tropical_Synthetic` + `USACE_NACCS`: reads `Storm Relative Probabilities - 2` from `NACCS_TS_Sim0_Post0_ST_Stat_SRR.h5`.
+     - `Tropical_Synthetic` + `CHS-SA`: computes `Probability Mass * All Intensity Storm Recurrence Rate` (`load_chs_sa_prob`) from the CHS-SA CSV dependencies.
+     - `Extratropical_Historical`: reports the count of storms represented per sub-cluster.
+   - Writes two output files to the chosen output directory:
+     - `Selection_Summary_<StormType>.csv`
+     - `Selection_Clusters_<StormType>.csv`
+
+### `src/data_dependencies/`
+
+Lookup files required for probability calculations:
+- `NACCS_TS_Sim0_Post0_ST_Stat_SRR.h5`
+- `CHS-SA_TS_Sim0_Post0_ST_Stat_ProbMass.csv`
+- `CHS-SA_TH_Sim0_Post0_SP_Stat_SRR.csv`
+
+When running from source, these are loaded from `src/data_dependencies/`. When packaged with PyInstaller, they are resolved from the bundled `sys._MEIPASS/data_dependencies/` directory.
+
+## Setting Up the `uv` Environment
+
+1. **Install `uv`** (if not already installed):
+   - **Windows (PowerShell):**
+     ```powershell
+     powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+     ```
+   - **macOS / Linux:**
+     ```bash
+     curl -LsSf https://astral.sh/uv/install.sh | sh
+     ```
+
+2. **Create the virtual environment and install locked dependencies:**
+   From the repository root, run:
+   ```bash
+   uv sync
+   ```
+   `uv` automatically uses Python `3.11` (from `.python-version`) and installs the exact dependency versions specified in `pyproject.toml` and `uv.lock` (`h5py`, `matplotlib`, `numpy`, `pandas`, `scikit-learn`, `scipy`, and `pyinstaller`).
+
+   > **Note:** The GUI requires Tkinter (`tkinter`), which is included with standard Windows/macOS Python installers. On Linux, ensure your system/Python build includes Tk support.
+
+3. **Run the application from source:**
+   ```bash
+   uv run python src/storm_selection_gui_ATT5.py
+   ```
+
+## Compiling / Packaging an Executable
+
+The project includes a PyInstaller spec file at `packaging/storm_selection_gui32.spec` that bundles `src/storm_selection_gui_ATT5.py` and the `src/data_dependencies/` folder into a standalone executable named `Representative Storm Selection Tool`.
+
+1. Ensure the environment is synced:
+   ```bash
+   uv sync
+   ```
+
+2. Build the executable from the repository root:
+   ```bash
+   uv run pyinstaller packaging/storm_selection_gui32.spec
+   ```
+   *(To perform a clean rebuild, add `--clean`.)*
+
+3. Locate the compiled executable:
+   - The output binary is written to `dist/Representative Storm Selection Tool.exe` (on Windows) or `dist/Representative Storm Selection Tool` (on macOS/Linux).
+   - Intermediate build files are placed in `build/`.
+
+## Examples & Additional Documentation
+
+- Sample HDF5 time series, storm lists, and cluster limit CSVs are provided under `examples/CHS-NA/` and `examples/CHS-SA/`.
+- Additional setup notes are available in `docs/AudreyFanning_RSST_Setup.docx`.
