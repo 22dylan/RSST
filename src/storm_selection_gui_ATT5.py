@@ -1,4 +1,5 @@
 import os
+import sys
 import csv
 import math
 import h5py
@@ -24,6 +25,12 @@ from scipy.signal import argrelextrema
 
 import matplotlib.pyplot as plt
 
+if getattr(sys, 'frozen', False) and hasattr(sys, '_MEIPASS'):
+    APP_DIR = sys._MEIPASS
+else:
+    APP_DIR = os.path.dirname(os.path.abspath(__file__))
+DATA_DEPENDENCIES_DIR = os.path.join(APP_DIR, 'data_dependencies')
+
 #===================================================================
 #minor functions
 #~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -47,6 +54,54 @@ def h5reader_prob(filename1, filename2, filename3, station):
         ret = hf.get(filename2+'/'+filename3)
         ret = ret[station - 1]
     return ret
+
+#~~~~~~~~~~~~~~~~~~~~~~~~~~
+def get_data_dependency_path(filename):
+    """
+        -resolves a data dependency file from the data_dependencies directory
+    """
+    dep_path = os.path.join(DATA_DEPENDENCIES_DIR, filename)
+    if os.path.exists(dep_path):
+        return dep_path
+    if os.path.exists(filename):
+        return filename
+    raise FileNotFoundError(
+        f"Data dependency '{filename}' not found in '{DATA_DEPENDENCIES_DIR}'."
+    )
+
+#~~~~~~~~~~~~~~~~~~~~~~~~~~
+def load_chs_sa_prob(storm_names, station_id):
+    """
+        -loads CHS-SA storm probabilities as Probability Mass * All Intensity SRR
+    """
+    prob_mass_file = get_data_dependency_path('CHS-SA_TS_Sim0_Post0_ST_Stat_ProbMass.csv')
+    srr_file = get_data_dependency_path('CHS-SA_TH_Sim0_Post0_SP_Stat_SRR.csv')
+
+    prob_mass_df = pd.read_csv(prob_mass_file, skiprows=[1], encoding='utf-8-sig')
+    prob_mass_df.columns = prob_mass_df.columns.str.strip()
+    prob_mass_df['Storm Name'] = prob_mass_df['Storm Name'].astype(str).str.strip()
+    prob_mass_df['Probability Mass'] = pd.to_numeric(prob_mass_df['Probability Mass'], errors='coerce')
+    prob_mass_map = prob_mass_df.set_index('Storm Name')['Probability Mass'].to_dict()
+
+    srr_df = pd.read_csv(srr_file, skiprows=[1], encoding='utf-8-sig')
+    srr_df.columns = srr_df.columns.str.strip()
+    srr_df['Save Point ID'] = pd.to_numeric(srr_df['Save Point ID'], errors='coerce')
+    srr_match = srr_df.loc[
+        srr_df['Save Point ID'] == int(station_id),
+        'All Intensity Storm Recurrence Rate',
+    ]
+    if srr_match.empty:
+        raise ValueError(f"Save Point ID {station_id} not found in '{srr_file}'.")
+    srr_val = float(srr_match.iloc[0])
+
+    prob_val = []
+    for storm in storm_names:
+        pm = prob_mass_map.get(storm, 0.0)
+        if pd.isna(pm):
+            pm = 0.0
+        prob_val.append(float(pm) * srr_val)
+
+    return pd.DataFrame([prob_val], columns=storm_names)
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~
 def h5_dt_reader(file1, storm):
@@ -1217,28 +1272,31 @@ class plotting_interactive():
         self.new.destroy()
 
         if self.et_t == 'Tropical_Synthetic':
-            # os.chdir(sys._MEIPASS)                                            # 2023-06 update: drs commented this; i believe this was used when creating an executable
-            # os.chdir('G:\\FY17\\automation_practice\\python\\gui\\pyinstaller')
             if self.project_id == 'USACE_NACCS':
-                prob_file = 'NACCS_TS_Sim0_Post0_ST_Stat_SRR.h5'
+                prob_file = get_data_dependency_path('NACCS_TS_Sim0_Post0_ST_Stat_SRR.h5')
                 prob_available = True
             elif self.project_id == 'USACE_Texas':
-                prob_file = 'S2G_TS_Sim0_Post0_ST_Stat_SRR_dylan.h5'
+                prob_file = get_data_dependency_path('S2G_TS_Sim0_Post0_ST_Stat_SRR_dylan.h5')
+                prob_available = True
+            elif self.project_id == 'CHS-SA':
                 prob_available = True
             else:
                 prob_available = False
 
 
             if prob_available == True:
-                prob_val = []
+                if self.project_id == 'CHS-SA':
+                    prob = load_chs_sa_prob(self.ts.columns, self.station_id)
+                else:
+                    prob_val = []
 
-                for i in self.ts.columns:
-                    i = i + ' SRP'
-                    temp = h5reader_prob(prob_file, 'Storm Relative Probabilities - 2', i, int(self.station_id))
-                    prob_val.append(temp)
+                    for i in self.ts.columns:
+                        i = i + ' SRP'
+                        temp = h5reader_prob(prob_file, 'Storm Relative Probabilities - 2', i, int(self.station_id))
+                        prob_val.append(temp)
 
-                prob = pd.DataFrame(prob_val).T
-                prob.columns = self.ts.columns
+                    prob = pd.DataFrame(prob_val).T
+                    prob.columns = self.ts.columns
 
                 #===============================
                 # loop to create 'K' bins with stormlist inside
@@ -1313,7 +1371,7 @@ class plotting_interactive():
                     temp1 = stormlist_bin[i]
                     for ii, obj2 in enumerate(temp1):
                         if prob[obj2].any():
-                            temp2 = float(prob[obj2])
+                            temp2 = float(prob[obj2].iloc[0])
                         else:
                             temp2 = 0
                         prob_sel[i].append(temp2)
@@ -1321,7 +1379,12 @@ class plotting_interactive():
                     rep_prob.append(math.fsum(prob_sel[i]))         #floating sum for accuracy 
             # ================================================================
             elif prob_available == False:
-                rep_prob = ['No Probabilities Available'] * len(self.bin_sorted)
+                strms_n_bin = []
+                for i, obj in enumerate(self.rep_storms):
+                    for ii in range(len(obj)):
+                        b = np.argwhere(np.array(self.idx2[i]) == ii)
+                        strms_n_bin.append(len(b))
+                rep_prob = ['No Probabilities Available'] * len(strms_n_bin)
 
         elif self.et_t == 'Extratropical_Historical':
             rep_prob = []
@@ -1362,7 +1425,8 @@ class plotting_interactive():
 
         rep_storms2 = [i for sublist in self.rep_storms for i in sublist]
         for i, obj in enumerate(rep_storms2):
-            self.tbl1.insert('', 'end', text = ' ', values = (self.opt2[i], str(obj), strms_n_bin[i], round(rep_prob[i], 6)))
+            prob_display = round(rep_prob[i], 6) if isinstance(rep_prob[i], (int, float, np.number)) else rep_prob[i]
+            self.tbl1.insert('', 'end', text = ' ', values = (self.opt2[i], str(obj), strms_n_bin[i], prob_display))
 
 
         # ================================================================
