@@ -7,7 +7,6 @@ A desktop GUI application for clustering coastal storm water-elevation time seri
 ```text
 .
 ├── docs/
-│   ├── AudreyFanning_RSST_Setup.docx
 │   └── ERDC-CHL CHETN-VIII-10.pdf
 ├── examples/
 │   ├── CHS-NA/
