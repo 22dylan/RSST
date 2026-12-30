@@ -10,4 +10,12 @@ wheels/
 .venv
 
 .aider*
+
+# OS-generated files
+.DS_Store
+._*
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+desktop.ini
 *:Zone.Identifier
