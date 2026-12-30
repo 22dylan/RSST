@@ -1504,7 +1504,8 @@ class Run_StormSelection():
 
         #Entering User_bin_values
         self.lbl = ttk.Label(self.frame2, text = "User Defined Cluster Limits (comma delimited):").grid(column=1, row = 1, sticky = W)
-        self.lbl2 = ttk.Label(self.frame2, text = self.ft_m_lbl).grid(column = 3, row = 1, sticky = W)
+        self.lbl2 = ttk.Label(self.frame2, text = self.ft_m_lbl)
+        self.lbl2.grid(column = 3, row = 1, sticky = W)
         self.user_bin_entry = ttk.Entry(self.frame2, width = 51)
         self.user_bin_entry.grid(column=2, row = 1, sticky = W+E, pady = 3)
         self.btn_save = ttk.Button(self.frame2, text = 'Save User Defined Clusters', command = self.save_bin)
@@ -1534,7 +1535,10 @@ class Run_StormSelection():
 
     #~~~~~~~~~~~~~~~~~~~~~~~~~~
     def Browse_h5(self):
-        self.filename_h5 = askopenfilename(filetypes=(("h5 files", "*.h5"), ("All files", "*.*") ))     #browse for file
+        filename_h5 = askopenfilename(filetypes=(("h5 files", "*.h5"), ("All files", "*.*") ))     #browse for file
+        if not filename_h5:
+            return
+        self.filename_h5 = filename_h5
         self.i_path = str(os.path.normpath(self.filename_h5))                                           #path from above
         self.i_path_name = os.path.split(self.i_path)[-1]                                               #filename
 
@@ -1546,7 +1550,10 @@ class Run_StormSelection():
 
     #~~~~~~~~~~~~~~~~~~~~~~~~~~
     def Browse_csv(self):
-        self.filename_csv = askopenfilename(filetypes =  (("csv files", "*.csv"), ("All files", "*.*") ))
+        filename_csv = askopenfilename(filetypes = (("csv files", "*.csv"), ("All files", "*.*") ))
+        if not filename_csv:
+            return
+        self.filename_csv = filename_csv
         self.stormrad = str(os.path.normpath(self.filename_csv))
         self.stormrad_name = os.path.split(self.stormrad)[-1]
 
@@ -1563,7 +1570,10 @@ class Run_StormSelection():
 
     #~~~~~~~~~~~~~~~~~~~~~~~~~~
     def Browse_outpath(self):
-        self.outpath = askdirectory()
+        outpath = askdirectory()
+        if not outpath:
+            return
+        self.outpath = outpath
 
         if self.lbl_outpath:
             self.lbl_outpath.destroy()
@@ -1573,11 +1583,14 @@ class Run_StormSelection():
 
     #~~~~~~~~~~~~~~~~~~~~~~~~~~
     def browse_bin(self):
-        self.user_bin_file = askopenfilename(filetypes = ( ('csv files', '*.csv'), ('txt files', '*.txt'), ('All files', '*.*') ) )
+        user_bin_file = askopenfilename(filetypes = ( ('csv files', '*.csv'), ('txt files', '*.txt'), ('All files', '*.*') ) )
+        if not user_bin_file:
+            return
+        self.user_bin_file = user_bin_file
 
         os.chdir(os.path.split(self.user_bin_file)[0])
         self.user_bin = np.genfromtxt(os.path.split(self.user_bin_file)[-1], delimiter = ',', skip_header = 2)          #reading bin file
-        self.user_bin_ft_m = np.genfromtxt(os.path.split(self.user_bin_file)[-1], delimiter = ',', max_rows = 1, dtype = str)[1]    #units of file
+        self.user_bin_ft_m = str(np.genfromtxt(os.path.split(self.user_bin_file)[-1], delimiter = ',', max_rows = 1, dtype = str)[1]).strip()    #units of file
 
         self.user_bin_entry.delete(0, 'end')
 
@@ -1608,9 +1621,11 @@ class Run_StormSelection():
             user_bin_min = self.user_bin[:-1]                                   #lower values of clusters
             user_bin_max = self.user_bin[1:]                                    #upper values of clusters
             self.user_bin = np.column_stack((np.array(user_bin_min), np.array(user_bin_max)))
+            self.user_bin_ft_m = self.ft_m_lbl
 
         elif not self.user_bin_entry.get():
             self.user_bin = None
+            self.user_bin_ft_m = None
 
         if self.lbl_usr_bin:
             self.lbl_usr_bin.destroy()
@@ -1631,6 +1646,7 @@ class Run_StormSelection():
         if self.checkCmd_kmeans.get():          #conversion of checkbox to True/False
 
             self.user_bin = None
+            self.user_bin_ft_m = None
             self.user_bin_entry.delete(0, 'end')
             if self.lbl_usr_bin:
                 self.lbl_usr_bin.destroy()
@@ -1675,16 +1691,19 @@ class Run_StormSelection():
 
         if self.lbl2:
             self.lbl2.destroy()
-        self.lbl2 = ttk.Label(self.frame2, text = self.ft_m_lbl).grid(column = 3, row = 1, sticky = W)
+        self.lbl2 = ttk.Label(self.frame2, text = self.ft_m_lbl)
+        self.lbl2.grid(column = 3, row = 1, sticky = W)
 
     #~~~~~~~~~~~~~~~~~~~~~~~~~~
     def begin_runs(self):
 
-        if self.ft_m_lbl != self.user_bin_ft_m:         #conversions from ft. to m. 
+        if self.user_bin is not None and self.ft_m_lbl != self.user_bin_ft_m:         #conversions from ft. to m.
             if self.user_bin_ft_m == 'm.':
-                self.user_bin = [i/.3048 for i in self.user_bin]
+                self.user_bin = np.array(self.user_bin) / .3048
+                self.user_bin_ft_m = self.ft_m_lbl
             elif self.user_bin_ft_m == 'ft.':
-                self.user_bin = [i*.3048 for i in self.user_bin]
+                self.user_bin = np.array(self.user_bin) * .3048
+                self.user_bin_ft_m = self.ft_m_lbl
 
         if not self.i_path:                             #check for input path and output path
             raise ValueError('Input path not defined')
@@ -1748,6 +1767,8 @@ class Run_StormSelection():
         self.ft_m_lbl = 'm.'
         self.user_bin_ft_m = None
         self.checkCmd_ft_m.set(0)
+        if self.lbl2:
+            self.lbl2.config(text = self.ft_m_lbl)
 
         if self.sldr1_lbl1:
             self.sldr1.destroy()
@@ -1760,12 +1781,13 @@ class Run_StormSelection():
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~
 #running all of the above
-root = Tk()                                             #create main window
-root.title('Representative Storm Selection Tool')       #name of window
-root.geometry("900x700")                                #size of window
+if __name__ == "__main__":
+    root = Tk()                                             #create main window
+    root.title('Representative Storm Selection Tool')       #name of window
+    root.geometry("900x700")                                #size of window
 
-prompt = Run_StormSelection(root)                       #initiating run
-root.mainloop()
+    prompt = Run_StormSelection(root)                       #initiating run
+    root.mainloop()
 #~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 
