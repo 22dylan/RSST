@@ -20,4 +20,5 @@ Desktop.ini
 desktop.ini
 *:Zone.Identifier
 
-*.docx
+# Audrey's setup file
+docs/AudreyFanning_RSST_Setup.docx
