@@ -13,6 +13,7 @@ A desktop GUI application for clustering coastal storm water-elevation time seri
 │   ├── CHS-NA/
 │   └── CHS-SA/
 ├── packaging/
+│   ├── build.py
 │   └── storm_selection_gui32.spec
 ├── src/
 │   ├── data_dependencies/
@@ -105,11 +106,11 @@ The project includes a PyInstaller spec file at `packaging/storm_selection_gui32
    uv sync
    ```
 
-2. Build the executable from the repository root:
+2. Build the executable (can be run from any directory inside the repo):
    ```bash
-   uv run pyinstaller packaging/storm_selection_gui32.spec
+   uv run python packaging/build.py
    ```
-   *(To perform a clean rebuild, add `--clean`.)*
+   *(Passes `--clean --noconfirm` by default. Pass `--no-clean` to reuse PyInstaller's cache, or invoke PyInstaller directly from the repository root with `uv run pyinstaller packaging/storm_selection_gui32.spec`.)*
 
 3. Locate the compiled executable:
    - The output binary is written to `dist/Representative Storm Selection Tool.exe` (on Windows) or `dist/Representative Storm Selection Tool` (on macOS/Linux).
