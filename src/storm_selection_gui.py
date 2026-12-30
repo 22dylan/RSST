@@ -70,12 +70,11 @@ def get_data_dependency_path(filename):
     )
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~
-def load_chs_sa_prob(storm_names, station_id):
+def load_chs_sa_prob(storm_names):
     """
-        -loads CHS-SA storm probabilities as Probability Mass * All Intensity SRR
+        -loads CHS-SA storm probabilities directly from Probability Mass (storms/yr)
     """
     prob_mass_file = get_data_dependency_path('CHS-SA_TS_Sim0_Post0_ST_Stat_ProbMass.csv')
-    srr_file = get_data_dependency_path('CHS-SA_TH_Sim0_Post0_SP_Stat_SRR.csv')
 
     prob_mass_df = pd.read_csv(prob_mass_file, skiprows=[1], encoding='utf-8-sig')
     prob_mass_df.columns = prob_mass_df.columns.str.strip()
@@ -83,23 +82,21 @@ def load_chs_sa_prob(storm_names, station_id):
     prob_mass_df['Probability Mass'] = pd.to_numeric(prob_mass_df['Probability Mass'], errors='coerce')
     prob_mass_map = prob_mass_df.set_index('Storm Name')['Probability Mass'].to_dict()
 
-    srr_df = pd.read_csv(srr_file, skiprows=[1], encoding='utf-8-sig')
-    srr_df.columns = srr_df.columns.str.strip()
-    srr_df['Save Point ID'] = pd.to_numeric(srr_df['Save Point ID'], errors='coerce')
-    srr_match = srr_df.loc[
-        srr_df['Save Point ID'] == int(station_id),
-        'All Intensity Storm Recurrence Rate',
-    ]
-    if srr_match.empty:
-        raise ValueError(f"Save Point ID {station_id} not found in '{srr_file}'.")
-    srr_val = float(srr_match.iloc[0])
-
     prob_val = []
+    missing_storms = []
     for storm in storm_names:
-        pm = prob_mass_map.get(storm, 0.0)
-        if pd.isna(pm):
+        storm_key = str(storm).strip()
+        pm = prob_mass_map.get(storm_key)
+        if pm is None or pd.isna(pm):
+            missing_storms.append(storm_key)
             pm = 0.0
-        prob_val.append(float(pm) * srr_val)
+        prob_val.append(float(pm))
+
+    if missing_storms:
+        print(
+            f"Warning: {len(missing_storms)} storm(s) had missing or NaN Probability Mass in "
+            f"'{prob_mass_file}' and were assigned 0.0: {missing_storms}"
+        )
 
     return pd.DataFrame([prob_val], columns=storm_names)
 
@@ -1283,7 +1280,7 @@ class plotting_interactive():
 
             if prob_available == True:
                 if self.project_id == 'CHS-SA':
-                    prob = load_chs_sa_prob(self.ts.columns, self.station_id)
+                    prob = load_chs_sa_prob(self.ts.columns)
                 else:
                     prob_val = []
 
