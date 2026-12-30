@@ -3,7 +3,7 @@ import sys
 import csv
 import math
 import h5py
-import pandas as pd 
+import pandas as pd
 import numpy as np
 
 from scipy.cluster.vq import kmeans,vq, whiten, kmeans2
@@ -205,7 +205,7 @@ def nan_trim(ts):
     ts2 = ts.iloc[nan_l_max:(len(ts)-nan_r_max-1)]            #trimming matrix so there are no 'nan' values
     # ts2 = ts.ix[nan_l_max:(len(ts)-nan_r_max-1)]            #trimming matrix so there are no 'nan' values
     ts2 = ts2.reset_index(drop = True)
-    
+
     return ts2
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -302,13 +302,13 @@ def create_bins_kde(ts,bw_den):
     kde = KernelDensity(kernel = 'gaussian', bandwidth = bw).fit(peaks_y)               #performing kde
     s = np.linspace(min(peaks_y), max(peaks_y), len(peaks_y))                           #'x'-values of kde
     e = np.exp(kde.score_samples(s.reshape(-1,1)))                                      #'y'-values of kde
-    mi, ma = argrelextrema(e, np.less, order = 5)[0], argrelextrema(e, np.greater, order = 5)[0]    #local and max and min within 5 pts. 
+    mi, ma = argrelextrema(e, np.less, order = 5)[0], argrelextrema(e, np.greater, order = 5)[0]    #local and max and min within 5 pts.
 
 
     #~~~~~~~~~~~
     #placing peaks into clusters
     mi_old = 0                                                                          #initial lower value of cluster limit
-    temp_data_stg = []                                                                  #space for peak lists 
+    temp_data_stg = []                                                                  #space for peak lists
     for i, obj in enumerate(mi):
         temp = np.where((peaks_y>mi_old) & (peaks_y<s[obj]))[0]                         #index of peaks in clusters
         temp_data_stg.append(peaks_y[temp])                                             #appending data
@@ -319,7 +319,7 @@ def create_bins_kde(ts,bw_den):
         mi_old = s[obj]                                                                 #updating lower value
 
     #~~~~~~~~~~~~~~~~~~~~~~~~~~
-    """ performing kde again with lower bandwidth for 
+    """ performing kde again with lower bandwidth for
         high density areas. gets tough to explain. """
 
     lrg_ma = np.where(e[ma] > max(e)/2)[0]                                              #where initial kde local maxima are greater than half of total kde max
@@ -355,7 +355,7 @@ def create_bins_kde(ts,bw_den):
 
     count = 0                                                                           #setting up counter
     while (max(idx_count) > 50) or (min(idx_count) < 5):                                #while loop for if more than 50 storms, or less than 5 in cluster
-        
+
         if max(idx_count) > 50:
             temp_idx = np.where( np.array(idx_count) > 50)[0]                           #index of where there are greater than 50 storms
             new_values = []                                                             #setting aside space for new bin limits
@@ -369,7 +369,7 @@ def create_bins_kde(ts,bw_den):
             idx = np.digitize(peaks_y, new_list)                                        #placing peaks in bins
             idx = [i[0] for i in idx]                                                   #to lsit
             idx_count = [idx.count(i) for i in range(0, max(idx)+1)]                    #recounting peaks in each cluster
-        
+
         if min(idx_count) < 5:
             temp_idx = np.where( np.array(idx_count) < 5)[0]                            #index of where there are less than 5 storms in a cluster
             new_values = new_list[:]                                                    #list of cluster limits
@@ -377,8 +377,8 @@ def create_bins_kde(ts,bw_den):
                 if i == len(new_list):                                                  #if there are <5 storms in last cluster
                     new_values = np.delete(new_values, np.where(new_values == new_list[-1])[0])     #combines last two clusters
                 else:
-                    new_values = np.delete(new_values, np.where(new_values == new_list[i])[0])      #otherwise, combines with the next cluster. 
-            
+                    new_values = np.delete(new_values, np.where(new_values == new_list[i])[0])      #otherwise, combines with the next cluster.
+
             new_list = new_values[:]
             idx = np.digitize(peaks_y, new_list)                                        #placing peaks in bins
             idx = [i[0] for i in idx]                                                   #to list
@@ -439,13 +439,13 @@ def loading_data(input_path_full, input_csv, ft_m):
         ts1 = pd.DataFrame(ts1)                                             #create dataframe
         ts = pd.concat([ts, ts1], ignore_index = True, axis = 1)            #appending to ts
 
-        dt_temp = h5_dt_reader(input_h5, obj)                               #reading time step for storm            
+        dt_temp = h5_dt_reader(input_h5, obj)                               #reading time step for storm
         dt_temp = pd.Series(dt_temp)                                        #create dataframe
         dt = pd.concat([dt, dt_temp], ignore_index = True, axis = 1)        #append to dt
 
         temp = obj.split()                                                  #creating column names
         column_name.append(temp[0])                                         #append to column_name
-    
+
     ts.columns = column_name                                                #adding column names to dataframe
     dt.columns = column_name
 
@@ -607,7 +607,7 @@ def k_means(ts, time, bin_sorted, idx, ft_m_lbl):
             ts_temp = ts[temp_storms]                               #time series of storms in bin
             time_temp = time[temp_storms]
             peaks_select = peaks_y[temp_storms]                     #peaks of storms in bin
-            
+
             ts_temp_norm, _ = norm_storm(ts_temp, time_temp)    #normalizing storms
             ts_temp_norm = nan_trim(ts_temp_norm)               #removing nan values
 
@@ -626,7 +626,7 @@ def k_means(ts, time, bin_sorted, idx, ft_m_lbl):
                     K2_temp = 1                                             #number of clusters
                     idx2 = np.zeros(len(temp_storms))                       #zeros, for idx2
                     idx2 = [int(ii) for ii in idx2]                         #list form
-                
+
             else:
                 s_n_r_idx = [ii for ii in range(len(temp_storms))]          #if < 10 storms, looks at all storms
 
@@ -644,8 +644,8 @@ def k_means(ts, time, bin_sorted, idx, ft_m_lbl):
 
                 peaks_y2 = [peaks_select[ii] for ii in temp_storms_2]   #peak values of storms through first filter
                 diff_y = np.array(peaks_y2)-np.array(min_y)             #difference b/w min and max
-                dy50 = min_y + (diff_y*0.7)                             #min_y + 70% of difference b/w min and max; time series must pass through here on both sides 
-                
+                dy50 = min_y + (diff_y*0.7)                             #min_y + 70% of difference b/w min and max; time series must pass through here on both sides
+
                 stormlist_sel_c = temp_storms_2[:]                      #copy of temp_storms_2
                 s_n_r_idx_c = s_n_r_idx[:]                              #copy of s_n_r_idx
                 for ii, obj in enumerate(stormlist_sel_c):
@@ -665,7 +665,7 @@ def k_means(ts, time, bin_sorted, idx, ft_m_lbl):
                     s_n_r_idx_c = s_n_r_idx[:]
 
                 s_n_r_idx = s_n_r_idx_c[:]                              #after check for incomplete copies s_n_r_idx back to original name
-                
+
                 #~~~~~~~~~~~~~~~~~~~~~~~~~
                 #if > 10 storms in bin, performs check for one or two representative storms
                 if len(temp_storms) >= 10:
@@ -676,8 +676,8 @@ def k_means(ts, time, bin_sorted, idx, ft_m_lbl):
                     dbp5f = diff_points_elv(ts_temp_norm, .5)
                     dbp7f = diff_points_elv(ts_temp_norm, .7)
                     data_temp2_full = np.column_stack((dbp5f, dbp7f))   #used to decide 1 or two storms; stacking difference between points arrays
-                    K2_temp, idx2 = num_rep_storms2(data_temp2_full)        #returns 1 or 2 storms, and index of which sub-cluster each storm belongs to 
-                    
+                    K2_temp, idx2 = num_rep_storms2(data_temp2_full)        #returns 1 or 2 storms, and index of which sub-cluster each storm belongs to
+
                 else:                                                   #if < 10 storms, only 1 storm in subcluster
                     K2_temp = 1
                     idx2 = np.zeros(len(temp_storms))
@@ -706,7 +706,7 @@ def k_means(ts, time, bin_sorted, idx, ft_m_lbl):
     #allows user to view and over-ride number of subclusters in a cluster (i.e 2 subclusters in cluster 3; long v. short)
     K2_new = select_num_storms(ts, time, K2, idx, idx2_stg, bin_sorted, ft_m_lbl).get_list()
     K2_new = [int(i) for i in K2_new]                                   #to list
-    
+
     #~~~~~~~~~~~~~~~~~~~~~~~~~
     #selects representative storms
     for i, obj in enumerate(bin_sorted):                            #loop through bins
@@ -749,9 +749,9 @@ def k_means(ts, time, bin_sorted, idx, ft_m_lbl):
             #stacking data
             data_full = np.column_stack((peaks_select_snr, peaks_select_snr, dbp5f, dbp6f, dbp7f, d_00l, d_25l, d_00r, d_25r))
             data_temp2_full = np.column_stack((dbp5f, dbp7f))
-            
+
         #~~~~~~~~~~~~~~~~~~~~~~~~~~
-            #determines which subcluster storms fall into. 
+            #determines which subcluster storms fall into.
             #creates 2 different idx2 lists; one with filtered storms (idx2), one with all storms (idx2_new)
             if K2_new[i] == 2:
                 centroids,_ = kmeans(data_temp2_full, K2_new_temp)      #centroids from kmeans
@@ -772,12 +772,12 @@ def k_means(ts, time, bin_sorted, idx, ft_m_lbl):
                     ts_temp_nis = ts[ii]                                #time series that got filtered out
                     ts_diff0 = pd.DataFrame(ts_temp_avg0.values - ts_temp_nis.values)   #difference between above and average of both long and short
                     ts_diff1 = pd.DataFrame(ts_temp_avg1.values - ts_temp_nis.values)
-                    
+
                     ts_diff0avg = abs(ts_diff0.mean())                  #absolute average value of new timeseries; one value
                     ts_diff1avg = abs(ts_diff1.mean())
-                    
+
                     if ts_diff0avg[0] < ts_diff1avg[0]:                 #finds which absolute average is smaller
-                        idx2_new[ii] = pd.Series(0, index = idx2_new.index)     #creates new column in idx2 with elinated storms assigned to 0 or 1. 
+                        idx2_new[ii] = pd.Series(0, index = idx2_new.index)     #creates new column in idx2 with elinated storms assigned to 0 or 1.
                     elif ts_diff1avg[0] < ts_diff0avg[0]:
                         idx2_new[ii] = pd.Series(1, index = idx2_new.index)
 
@@ -790,10 +790,10 @@ def k_means(ts, time, bin_sorted, idx, ft_m_lbl):
 
                 idx2_new = np.zeros(len(temp_storms))                   #all storms index
                 idx2_new = [int(ii) for ii in idx2_new]
-            
+
             idx2_stg[i] = idx2_new                                      #idx2 storage; all storms
 
-        #~~~~~~~~~~~~~~~~~~~~~~~~~~ 
+        #~~~~~~~~~~~~~~~~~~~~~~~~~~
             #loops through each subcluster. selects representative storm from centroid of data
             #   considers only storms that made it through filter above
             data_full = whiten(data_full, check_finite = True)      #whitens data for kmeans
@@ -820,7 +820,7 @@ def k_means(ts, time, bin_sorted, idx, ft_m_lbl):
 
 
 #=============================================
-#interactive windows. 
+#interactive windows.
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~
 class Select_clusters:
@@ -972,17 +972,17 @@ class select_num_storms:
     def bin_num(self, value):
         if self.lbl:                                                        #gets rid of label if present
             self.lbl.destroy()
-            
+
         #displays the storms in a given bin, and allows user to choose new number of sub-clusters
         self.ax.cla()                                                       #clearing plot
         self.value_1 = int(value) - 1                                       #cluster number from dropdown menu
-        a = np.argwhere(self.idx==self.bin_sorted[self.value_1])            #index of storms in bin     
+        a = np.argwhere(self.idx==self.bin_sorted[self.value_1])            #index of storms in bin
         self.temp_storms = [self.stormlist_sel[ii[0]] for ii in a]          #storm names of storms in bin
         self.ts_temp = self.ts[self.temp_storms]                            #elevation time series of storms in sub-bin
         self.time_temp = self.time[self.temp_storms]                        #time series of storms in sub-bin
-        
+
         #clears 'Save storms' button, and sets up new button
-        if self.btn1:                   
+        if self.btn1:
             self.btn1.destroy()
         self.btn1 = ttk.Button(self.frame, text = 'Save Selected Number of Sub-Clusters', command = self.save_storm)
         self.btn1.grid(row = 1, column = 6)
@@ -994,14 +994,14 @@ class select_num_storms:
         elif max(self.idx2[self.value_1]) > 0:                              #plots different colors if two subclusters recommended
             b0 = np.argwhere(np.array(self.idx2[self.value_1]) == 0)        #index of one set of storms
             b1 = np.argwhere(np.array(self.idx2[self.value_1]) == 1)        #index of other set of storms
-            
+
             temp_storms0 = [self.temp_storms[ii[0]] for ii in b0]           #storm names of storms in sub-bin
             temp_storms1 = [self.temp_storms[ii[0]] for ii in b1]           #storm names of storms in sub-bin
 
             self.ax.plot(self.time_temp[temp_storms0], self.ts[temp_storms0], 'k', linewidth = 1)
             self.ax.plot(self.time_temp[temp_storms1], self.ts[temp_storms1], 'r', linewidth = 1)
 
-        self.ax.grid(True)          #plotting options (grid, title, axis labels)        
+        self.ax.grid(True)          #plotting options (grid, title, axis labels)
         self.ax.set_title('Cluster Number: %s\nNumber of storms in Cluster: %s\nAlgorithm Recommended Number of Sub-Clusters: %s' %(value, len(a), self.K2_o[self.value_1]))
         self.ax.set_xlabel('Time (days)')
         self.ax.set_ylabel('Elevation (%s)' %self.ft_m_lbl)
@@ -1144,7 +1144,7 @@ class plotting_interactive():
         if len(value) > 2:                                      #if there are two groups in a bin (2 sub-bins)
             self.value_1 = int(value.split('-')[0]) - 1         #bin number, indexed to be one less than display value (starts at 0)
             self.value_2a = value.split('-')[1]                 #second part of bin number ('A' or 'B')
-            
+
             if self.value_2a == 'A':
                 self.value_2 = 0                                            #for idx2
                 self.rep_storm_temp = self.rep_storms[self.value_1][0]      #k-means defined representative storm
@@ -1176,9 +1176,9 @@ class plotting_interactive():
                 self.time_temp_0 = self.time[self.temp_storms_0]
                 self.time_temp_1 = self.time[self.temp_storms_1]
 
-                if self.sldr1:                  
+                if self.sldr1:
                     self.sldr1.destroy()
-                if self.btn1:                   
+                if self.btn1:
                     self.btn1.destroy()
 
                 self.ax.plot(self.time_temp_0, self.ts_temp_0, color = '#c994c7', linewidth = 1)
@@ -1188,7 +1188,7 @@ class plotting_interactive():
                 self.ax.set_title('Cluster Number: %s\nNumber of storms in Cluster: %s' %(value, b))
                 self.ax.set_xlabel('Time (days)')
                 self.ax.set_ylabel('Elevation (%s)' %self.ft_m_lbl)
-                self.ax.grid(True)      
+                self.ax.grid(True)
                 self.ax.legend()
                 self.canvas.draw()
 
@@ -1208,19 +1208,19 @@ class plotting_interactive():
 
             self.ts_temp = self.ts[self.temp_storms]                            #elevation time series of storms in sub-bin
             self.time_temp = self.time[self.temp_storms]                        #time series of storms in sub-bin
-            
-            
+
+
             #clears previous slider, and sets up new slider
-            if self.sldr1:                  
+            if self.sldr1:
                 self.sldr1.destroy()
             self.sldr1 = Scale(self.frame, from_ = 1, to = len(b), orient = HORIZONTAL, showvalue=1, length = 500,
-                label = 'Move Slider to Select Storm', command = self.select_storm) 
+                label = 'Move Slider to Select Storm', command = self.select_storm)
 
             self.sldr1.set(np.argwhere(np.array(self.temp_storms) == np.array(self.rep_storm_temp))[0][0]+1)
             self.sldr1.grid(row = 1, column =2, columnspan = 4)
 
             #clears 'Save storms' button, and sets up new button
-            if self.btn1:                   
+            if self.btn1:
                 self.btn1.destroy()
             self.btn1 = ttk.Button(self.frame, text = 'Save Selected Storm', command = self.save_storm)
             self.btn1.grid(row = 1, column = 6)
@@ -1229,7 +1229,7 @@ class plotting_interactive():
             self.ax.plot(self.time_temp, self.ts_temp, 'k', linewidth = .5)
             self.ax.plot(self.time_temp[self.rep_storm_temp], self.ts_temp[self.rep_storm_temp], 'b', linewidth = 2, label = 'Selected : %s' %self.rep_storm_temp)
             self.line3 = self.ax.plot(self.time_temp[self.rep_storm_temp], self.ts_temp[self.rep_storm_temp], 'r', linewidth = 3, label = 'Viewing : %s' %self.rep_storm_temp)
-            self.ax.grid(True)      
+            self.ax.grid(True)
             self.ax.legend()
             self.ax.set_title('Cluster Number: %s\nNumber of storms in Cluster: %s' %(value, len(b)))
             self.ax.set_xlabel('Time (days)')
@@ -1243,7 +1243,7 @@ class plotting_interactive():
         #part of slider, changes the user selected storm in plot
         value = int(value) - 1
         self.line3.pop(0).remove()      #removes old 'red' line (in plot)
-        self.line3 = self.ax.plot(self.time_temp[self.temp_storms[value]], self.ts_temp[self.temp_storms[value]], 'r', 
+        self.line3 = self.ax.plot(self.time_temp[self.temp_storms[value]], self.ts_temp[self.temp_storms[value]], 'r',
             linewidth = 3, label = 'Viewing: %s' %self.temp_storms[value])          #new 'red' line (in plot)
         self.ax.legend()                #creating legend
         self.canvas.draw()              #drawing to canvas
@@ -1260,7 +1260,7 @@ class plotting_interactive():
             self.rep_storms[self.value_1][1] = self.temp_storms[self.sldr1.get()-1]
         else:
             self.rep_storms[self.value_1] = [self.temp_storms[self.sldr1.get()-1]]
-        
+
 
         #updating table of selected storms
         rep_storms2 = [i for sublist in self.rep_storms for i in sublist]
@@ -1349,7 +1349,7 @@ class plotting_interactive():
                     #           diff1 = pd.DataFrame(abs(temp_storms_1.values.transpose() - temp_nis.values.transpose())).T
                     #           diff2 = pd.DataFrame(abs(temp_storms_2.values.transpose() - temp_nis.values.transpose())).T
                     #           # diff1 = temp_storms_1.sub(temp_nis)
-                                
+
                     #           diff1 = diff1.values.sum()
                     #           diff2 = diff2.values.sum()
 
@@ -1373,7 +1373,7 @@ class plotting_interactive():
                             temp2 = 0
                         prob_sel[i].append(temp2)
 
-                    rep_prob.append(math.fsum(prob_sel[i]))         #floating sum for accuracy 
+                    rep_prob.append(math.fsum(prob_sel[i]))         #floating sum for accuracy
             # ================================================================
             elif prob_available == False:
                 strms_n_bin = []
@@ -1451,7 +1451,7 @@ class plotting_interactive():
 
 #~~~~~~~~~~~~~~~~~~~~~~~~~~
 class Run_StormSelection():
-    #to set up GUI 
+    #to set up GUI
     i_path = None
     stormrad = None
     outpath = None
@@ -1545,7 +1545,7 @@ class Run_StormSelection():
         if self.lbl_h5:                                                     #gets rid of previous label
             self.lbl_h5.destroy()
 
-        self.lbl_h5 = ttk.Label(self.frame1, text = self.i_path_name)       #"prints" filename 
+        self.lbl_h5 = ttk.Label(self.frame1, text = self.i_path_name)       #"prints" filename
         self.lbl_h5.grid(column = 2, row = 1, sticky= W)                    #location of above
 
     #~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -1657,7 +1657,7 @@ class Run_StormSelection():
             self.sldr1_lbl2 = ttk.Label(self.frame2, text = 'More Clusters')
             self.sldr1_lbl2.grid(column = 3, row = 5, sticky = W)
             self.sldr1 = Scale(self.frame2, from_ = 1, to = 5, orient = HORIZONTAL, showvalue=0, length = 300,
-                command = self.bw_sel)  
+                command = self.bw_sel)
             self.sldr1.set(3)
             self.sldr1.grid(column = 2, row = 5)
 
@@ -1779,8 +1779,6 @@ class Run_StormSelection():
         self.bw_est = None
 
 
-#~~~~~~~~~~~~~~~~~~~~~~~~~~
-#running all of the above
 if __name__ == "__main__":
     root = Tk()                                             #create main window
     root.title('Representative Storm Selection Tool')       #name of window
@@ -1788,6 +1786,3 @@ if __name__ == "__main__":
 
     prompt = Run_StormSelection(root)                       #initiating run
     root.mainloop()
-#~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-
