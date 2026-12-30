@@ -8,7 +8,7 @@ import subprocess
 import sys
 import tempfile
 
-APP_NAME = "Representative Storm Selection Tool"
+APP_NAME = "RepresentativeStormSelectionTool"
 PACKAGING_DIR = Path(__file__).resolve().parent
 REPO_ROOT = PACKAGING_DIR.parent
 SPEC_FILE = PACKAGING_DIR / "storm_selection_gui32.spec"

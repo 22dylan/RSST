@@ -98,7 +98,7 @@ When running from source, these are loaded from `src/data_dependencies/`. When p
 
 ## Compiling / Packaging an Executable
 
-The project includes a PyInstaller spec file at `packaging/storm_selection_gui32.spec` that bundles `src/storm_selection_gui.py` and the `src/data_dependencies/` folder into a standalone executable named `Representative Storm Selection Tool`.
+The project includes a PyInstaller spec file at `packaging/storm_selection_gui32.spec` that bundles `src/storm_selection_gui.py` and the `src/data_dependencies/` folder into a standalone executable named `RepresentativeStormSelectionTool`.
 
 1. Ensure the environment is synced:
    ```bash
@@ -109,11 +109,10 @@ The project includes a PyInstaller spec file at `packaging/storm_selection_gui32
    ```bash
    uv run python packaging/build.py
    ```
-   *(Passes `--clean --noconfirm` by default. Pass `--no-clean` to reuse PyInstaller's cache, or invoke PyInstaller directly from the repository root with `uv run pyinstaller packaging/storm_selection_gui32.spec`.)*
+   *(Uses a temporary build directory that is automatically cleaned up after the build completes, avoiding `build/` and `dist/` folders in the repository.)*
 
 3. Locate the compiled executable:
-   - The output binary is written to `dist/Representative Storm Selection Tool.exe` (on Windows) or `dist/Representative Storm Selection Tool` (on macOS/Linux).
-   - Intermediate build files are placed in `build/`.
+   - The output binary is written to `packaging/RepresentativeStormSelectionTool.exe` (on Windows) or `packaging/RepresentativeStormSelectionTool` (on macOS/Linux).
 
 ## Examples & Additional Documentation
 
