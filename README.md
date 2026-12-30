@@ -54,11 +54,12 @@ A Tkinter and Matplotlib GUI application (`Representative Storm Selection Tool`)
    - Displays all storms in each cluster/sub-cluster with a slider to inspect and optionally override the selected representative storm.
    - Calculates relative probabilities (`calc_prob`):
      - `Tropical_Synthetic` + `USACE_NACCS`: reads `Storm Relative Probabilities - 2` from `NACCS_TS_Sim0_Post0_ST_Stat_SRR.h5`.
-     - `Tropical_Synthetic` + `CHS-SA`: computes `Probability Mass * All Intensity Storm Recurrence Rate` (`load_chs_sa_prob`) from the CHS-SA CSV dependencies.
+     - `Tropical_Synthetic` + `CHS-SA`: computes `Probability Mass` (`load_chs_sa_prob`) from the CHS-SA CSV dependencies. . 
      - `Extratropical_Historical`: reports the count of storms represented per sub-cluster.
    - Writes two output files to the chosen output directory:
      - `Selection_Summary_<StormType>.csv`
      - `Selection_Clusters_<StormType>.csv`
+  - Note that the relative probabilities for synthetic tropical storms - both NACCS and CHS-SA - have units of "storms / year". This is in alignment with how the data is provided from the CHS library. One can get relative storm probabilities by normaziling these values by their sum.  
 
 ### `src/data_dependencies/`
 
@@ -68,7 +69,7 @@ Lookup files required for probability calculations:
 
 When running from source, these are loaded from `src/data_dependencies/`. When packaged with PyInstaller, they are resolved from the bundled `sys._MEIPASS/data_dependencies/` directory.
 
-## Setting Up the `uv` Environment
+## Setting up the `uv` environment
 
 1. **Install `uv`** (if not already installed):
    - **Windows (PowerShell):**
