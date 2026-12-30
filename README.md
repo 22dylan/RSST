@@ -109,10 +109,12 @@ The project includes a PyInstaller spec file at `packaging/storm_selection_gui32
    ```bash
    uv run python packaging/build.py
    ```
-   *(Uses a temporary build directory that is automatically cleaned up after the build completes, avoiding `build/` and `dist/` folders in the repository.)*
+   - When prompted, choose whether to also create a `.zip` archive containing the executable and `src/` (defaults to `No`).
+   - *(Uses a temporary build directory that is automatically cleaned up after the build completes, avoiding `build/` and `dist/` folders in the repository.)*
 
-3. Locate the compiled executable:
+3. Locate the build outputs:
    - The output binary is written to `packaging/RepresentativeStormSelectionTool.exe` (on Windows) or `packaging/RepresentativeStormSelectionTool` (on macOS/Linux).
+   - If you opted to create the `.zip` archive, it is written to `packaging/RepresentativeStormSelectionTool.zip` with a top-level `RepresentativeStormSelectionTool/` folder containing the executable and `src/`.
 
 ## Examples & Additional Documentation
 

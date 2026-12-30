@@ -20,9 +20,10 @@ Desktop.ini
 desktop.ini
 *:Zone.Identifier
 
-# Built executable
+# Built executable and archive
 packaging/RepresentativeStormSelectionTool
 packaging/RepresentativeStormSelectionTool.exe
+packaging/RepresentativeStormSelectionTool.zip
 
 # Audrey's setup file
 docs/AudreyFanning_RSST_Setup.docx
