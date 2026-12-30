@@ -16,7 +16,6 @@ A desktop GUI application for clustering coastal storm water-elevation time seri
 │   └── storm_selection_gui32.spec
 ├── src/
 │   ├── data_dependencies/
-│   │   ├── CHS-SA_TH_Sim0_Post0_SP_Stat_SRR.csv
 │   │   ├── CHS-SA_TS_Sim0_Post0_ST_Stat_ProbMass.csv
 │   │   └── NACCS_TS_Sim0_Post0_ST_Stat_SRR.h5
 │   └── storm_selection_gui.py
@@ -66,7 +65,6 @@ A Tkinter and Matplotlib GUI application (`Representative Storm Selection Tool`)
 Lookup files required for probability calculations:
 - `NACCS_TS_Sim0_Post0_ST_Stat_SRR.h5`
 - `CHS-SA_TS_Sim0_Post0_ST_Stat_ProbMass.csv`
-- `CHS-SA_TH_Sim0_Post0_SP_Stat_SRR.csv`
 
 When running from source, these are loaded from `src/data_dependencies/`. When packaged with PyInstaller, they are resolved from the bundled `sys._MEIPASS/data_dependencies/` directory.
 
