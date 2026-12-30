@@ -87,9 +87,9 @@ When running from source, these are loaded from `src/data_dependencies/`. When p
    ```bash
    uv sync
    ```
-   `uv` automatically uses Python `3.11` (from `.python-version`) and installs the exact dependency versions specified in `pyproject.toml` and `uv.lock` (`h5py`, `matplotlib`, `numpy`, `pandas`, `scikit-learn`, `scipy`, and `pyinstaller`).
+   `uv` automatically uses Python `3.11.13` (pinned in `.python-version`) and installs the locked dependency versions specified in `pyproject.toml` and `uv.lock` (`h5py`, `matplotlib`, `numpy`, `pandas`, `scikit-learn`, `scipy`, and `pyinstaller`).
 
-   > **Note:** The GUI requires Tkinter (`tkinter`), which is included with standard Windows/macOS Python installers. On Linux, ensure your system/Python build includes Tk support.
+   > **Note (Tcl/Tk compatibility):** `.python-version` is intentionally pinned to `3.11.13` because `matplotlib==3.7.1` requires **Tcl/Tk 8.6**. Newer `uv`-managed Python `3.11` builds (such as `3.11.15`) bundle **Tcl/Tk 9.0** and fail on launch with `ImportError: Failed to load Tcl_SetVar`. If you encounter this error with an existing `.venv`, delete `.venv` and re-run `uv sync` to recreate it with Python `3.11.13`. On Linux, if using a system Python instead of `uv`'s managed Python, ensure Tk support (`python3-tk`) is installed.
 
 3. **Run the application from source:**
    ```bash
@@ -119,4 +119,3 @@ The project includes a PyInstaller spec file at `packaging/storm_selection_gui32
 
 - The RSST user manual / technical note is available in `docs/ERDC-CHL CHETN-VIII-10.pdf`.
 - Sample HDF5 time series, storm lists, and cluster limit CSVs are provided under `examples/CHS-NA/` and `examples/CHS-SA/`.
-- Additional setup notes are available in `docs/AudreyFanning_RSST_Setup.docx`.
